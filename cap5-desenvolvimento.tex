@@ -10,7 +10,7 @@ versões e a validação funcional que confirma que ambas se comportam da mesma 
 microsserviços foi desenvolvida primeiro, e a versão monolítica foi construída a partir dela,
 reunindo as mesmas regras de negócio em uma única aplicação.
 
-\section{Visão Geral da Aplicação de E-commerce}
+\section{Visão Geral da Aplicação de \textit{E-commerce}}
 
 A aplicação representa uma loja virtual de pequeno porte. O administrador cadastra os produtos,
 com imagem, preço, estoque e variações de tamanho e cor, personaliza a aparência da loja e
@@ -21,7 +21,7 @@ Mercado Pago confirma o pagamento, o pedido é atualizado e o estoque dos produt
 As funcionalidades foram organizadas em seis domínios, que correspondem aos serviços da versão
 distribuída e aos módulos da versão monolítica: autenticação (Auth), participantes, produtos,
 loja, pedidos e pagamentos. A Tabela~\ref{tab:rotas} apresenta as rotas expostas pela
-aplicação, que são exatamente as mesmas nas duas versões.
+aplicação, que são exatamente as mesmas em ambas as versões.
 
 \begin{table}[htbp]
 \centering
@@ -49,7 +49,7 @@ POST & /webhook/mercadopago & Pagamento & Público (Mercado Pago) \\ \hline
 \end{table}
 
 As rotas marcadas como internas existem apenas para a comunicação entre os serviços da versão
-distribuída e são bloqueadas para acesso externo nas duas versões, de modo que um cliente
+distribuída e são bloqueadas para acesso externo em ambas as versões, de modo que um cliente
 recebe a mesma resposta, com \textit{status} 401 sem autenticação ou 403 com autenticação,
 independentemente da arquitetura.
 
@@ -104,7 +104,7 @@ Os relacionamentos representados por linhas tracejadas ligam entidades que perte
 domínios diferentes. Na versão em microsserviços, essas entidades ficam em bancos de dados
 distintos, e o relacionamento é mantido apenas pelo identificador, sem chave estrangeira: o
 pagamento, por exemplo, guarda o identificador do pedido, mas o banco de pagamentos não conhece a
-tabela de pedidos. Para manter as duas versões equivalentes, o mesmo modelo foi adotado no
+tabela de pedidos. Para manter a equivalência entre as versões, o mesmo modelo foi adotado no
 monólito, que utiliza um único banco de dados com as mesmas tabelas.
 
 \section{Implementação em Microsserviços}
@@ -258,10 +258,10 @@ estão atualizados quando a resposta é enviada. Para quem utiliza a aplicação
 
 \section{Validação Funcional}
 
-A equivalência funcional das duas versões foi verificada por quatro conjuntos de testes,
+A equivalência funcional entre o monólito e os microsserviços foi verificada por quatro conjuntos de testes,
 apresentados na Tabela~\ref{tab:validacao}. Os testes unitários verificam as regras de negócio
 de cada versão isoladamente. Os demais acessam as aplicações apenas pelas rotas HTTP e são
-executados sem alteração contra as duas versões, comparando o código de \textit{status} e o
+executados sem alteração contra cada versão, comparando o código de \textit{status} e o
 corpo de cada resposta.
 
 \begin{table}[htbp]
@@ -280,7 +280,7 @@ Notificações do Mercado Pago & 8 formatos de notificação recebidos pelo \tex
 \par\vspace{4pt}{\footnotesize Fonte: Elaborada pelo autor (2026).}
 \end{table}
 
-O fluxo assíncrono também foi verificado nas duas versões: após a notificação de pagamento
+O fluxo assíncrono também foi verificado em ambas as versões: após a notificação de pagamento
 aprovado, o pedido passou a constar como aprovado e o estoque dos produtos foi baixado. Durante
 o desenvolvimento, essas verificações revelaram diferenças que foram corrigidas, como uma rota
 interna que, no monólito, respondia com código diferente do retornado pelo \textit{gateway} da
@@ -295,4 +295,4 @@ confirmada por testes automatizados. As diferenças se concentram na organizaç�
 versão em microsserviços exigiu um \textit{API Gateway}, bancos de dados separados, comunicação
 por HTTP e por mensagens, autenticação entre serviços e duplicação de modelos, enquanto a versão
 monolítica resolve as mesmas interações com chamadas diretas e eventos internos. O próximo
-capítulo apresenta os resultados da comparação entre as duas versões.
+capítulo apresenta os resultados da comparação entre elas.

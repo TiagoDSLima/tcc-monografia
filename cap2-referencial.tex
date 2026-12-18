@@ -3,7 +3,7 @@
 
 \section{Considerações Iniciais}
 
-Este capítulo apresenta os conceitos que fundamentam a comparação proposta neste trabalho.
+Este capítulo apresenta os conceitos que fundamentam a comparação proposta.
 Inicialmente, discute-se o que é arquitetura de software e por que ela é determinante para a
 qualidade de um sistema. Em seguida, são descritas as arquiteturas monolítica e de
 microsserviços, suas características, vantagens e limitações, bem como as formas de
@@ -42,7 +42,7 @@ de equipes autônomas.
 \citeonline{richards2024} classificam os estilos arquiteturais em dois grandes grupos:
 \textit{monolíticos}, nos quais o sistema é implantado como uma única unidade, e
 \textit{distribuídos}, nos quais o sistema é formado por várias unidades implantadas
-separadamente que se comunicam pela rede. As arquiteturas comparadas neste trabalho
+separadamente que se comunicam pela rede. As arquiteturas aqui comparadas
 representam esses dois grupos e são descritas nas seções seguintes.
 
 \section{Arquitetura Monolítica}
@@ -119,8 +119,8 @@ Como os clientes da aplicação precisariam conhecer o endereço de vários serv
 uso de um \textit{API Gateway}: um ponto de entrada único que recebe as requisições externas e
 as encaminha ao serviço responsável, podendo concentrar responsabilidades transversais, como a
 autenticação \cite{richardson2018}. A Figura~\ref{fig:arquiteturas} ilustra a diferença
-estrutural entre as duas arquiteturas, utilizando como exemplo os seis módulos da aplicação de
-\textit{e-commerce} desenvolvida neste trabalho: autenticação (Auth), participantes, produtos,
+estrutural entre o monólito e os microsserviços, utilizando como exemplo os seis módulos da
+aplicação de \textit{e-commerce} desenvolvida para a comparação: autenticação (Auth), participantes, produtos,
 loja, pedidos e pagamentos. No monólito, esses módulos compartilham o mesmo processo e o mesmo
 banco de dados; nos microsserviços, cada um se torna um serviço com banco próprio, acessado
 pelo \textit{API Gateway} e integrado aos demais por requisições HTTP ou por mensagens
@@ -152,7 +152,7 @@ publicadas em um \textit{broker}.
 
 \node[rotulo] at (-1.3, -3.8) {(b) Arquitetura de microsserviços};
 \node[modulo, fill=white] (cli) at (7.25,-4.5) {Cliente};
-\node[modulo, fill=gray!30] (gw) at (7.25,-5.9) {API Gateway};
+\node[modulo, fill=gray!30] (gw) at (7.25,-5.9) {\textit{API Gateway}};
 \draw[seta] (cli) -- (gw);
 \foreach \nome/\x/\id in {Auth/0/sauth, Participante/2.9/spart, Produto/5.8/sprod, Loja/8.7/sloja, Pedido/11.6/sped, Pagamento/14.5/spag} {
     \node[modulo] (\id) at (\x,-7.6) {\nome};
@@ -186,7 +186,7 @@ coordenadas por mensagens. \citeonline{richards2024} lembram ainda as chamadas f
 computação distribuída, suposições equivocadas como a de que a rede é confiável, a latência
 é zero e a largura de banda é infinita, que, quando ignoradas, comprometem sistemas
 distribuídos como os baseados em microsserviços. A Tabela~\ref{tab:comparacao-arquiteturas}
-sintetiza as principais diferenças entre as duas arquiteturas.
+sintetiza as principais diferenças entre elas.
 
 \begin{table}[htbp]
 \centering
@@ -211,7 +211,7 @@ Complexidade operacional & Menor: poucos componentes a implantar e monitorar & M
 \section{Comunicação entre Componentes}
 
 A forma como as partes de um sistema se comunicam é uma das principais diferenças entre as
-duas arquiteturas. Em um monólito, os módulos se comunicam por chamadas de método dentro do
+arquiteturas monolítica e de microsserviços. Em um monólito, os módulos se comunicam por chamadas de método dentro do
 mesmo processo, que são rápidas, confiáveis e podem participar da mesma transação. Em uma
 arquitetura de microsserviços, os serviços precisam se comunicar pela rede, de forma síncrona
 ou assíncrona \cite{richardson2018}.
@@ -241,10 +241,10 @@ mensageria como uma forma de integração que desacopla emissores e receptores: 
 precisam conhecer um ao outro nem estar disponíveis ao mesmo tempo, pois as mensagens ficam
 armazenadas no intermediário até serem consumidas.
 
-O Apache Kafka, utilizado neste trabalho, é uma plataforma de mensageria distribuída
+O Apache Kafka, utilizado na versão em microsserviços, é uma plataforma de mensageria distribuída
 originalmente desenvolvida no LinkedIn para o processamento de grandes volumes de dados de
 \textit{log} \cite{kreps2011}. Nele, as mensagens são publicadas em tópicos e mantidas em um
-\textit{log} persistente, a partir do qual os consumidores as leem no próprio ritmo. Esse
+\textit{log} persistente, a partir do qual os consumidores as leem de acordo com sua capacidade de processamento. Esse
 modelo permite que um serviço reaja a eventos de outro, como a criação de um usuário ou a
 aprovação de um pagamento, sem que exista uma dependência direta entre eles.
 
@@ -318,7 +318,7 @@ acoplamento entre objetos (CBO), que conta de quantas outras classes uma classe 
 falta de coesão em métodos (LCOM), que indica se os métodos de uma classe trabalham sobre os
 mesmos dados. Somam-se a essas métricas o tamanho do código, medido em linhas de código, e a
 duplicação. Uma forma complementar de avaliar a manutenibilidade é analisar o impacto de uma
-mesma alteração nas duas arquiteturas, verificando quantos arquivos, módulos e implantações
+mesma alteração em cada arquitetura, verificando quantos arquivos, módulos e implantações
 são afetados.
 
 \subsection{Complexidade de Desenvolvimento}
@@ -327,7 +327,7 @@ A complexidade de desenvolvimento refere-se ao esforço necessário para constru
 sistema, considerando a quantidade de componentes, configurações e conceitos técnicos que os
 desenvolvedores precisam dominar. Diferentemente dos demais atributos, não se trata de uma
 característica definida na norma ISO/IEC 25010, mas de um aspecto recorrente na comparação
-entre as duas arquiteturas.
+entre monólitos e microsserviços.
 
 \citeonline{newman2021} aponta que os microsserviços afetam a experiência dos desenvolvedores
 e podem levar a uma sobrecarga tecnológica, pois exigem o domínio de ferramentas de

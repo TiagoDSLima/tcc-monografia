@@ -5,7 +5,7 @@
 
 Este capítulo descreve a metodologia adotada para comparar as arquiteturas monolítica e de
 microsserviços. São apresentados a classificação da pesquisa, as etapas do trabalho, os
-requisitos implementados nas duas versões da aplicação, as tecnologias utilizadas, a forma como
+requisitos implementados em ambas as versões da aplicação, as tecnologias utilizadas, a forma como
 foi garantida a equivalência funcional entre as versões, o ambiente de testes, os cenários e
 perfis de carga, as métricas associadas a cada critério de comparação, o procedimento de
 execução e análise dos dados e, por fim, as ameaças à validade dos resultados.
@@ -59,7 +59,7 @@ O trabalho foi organizado nas seguintes etapas:
 
 \section{Requisitos das Aplicações}
 
-As duas versões implementam o mesmo conjunto de requisitos funcionais, apresentado na
+Ambas as versões implementam o mesmo conjunto de requisitos funcionais, apresentado na
 Tabela~\ref{tab:requisitos}. Os requisitos foram definidos de modo a reproduzir as operações
 típicas de uma loja virtual e a exercitar tanto a comunicação síncrona quanto a assíncrona,
 além da integração com serviços externos de pagamento e de armazenamento de arquivos.
@@ -98,9 +98,102 @@ dados e se comunica com os demais por HTTP ou por mensagens; na versão monolít
 banco de dados e os módulos se comunicam por chamadas diretas e eventos internos. Essas
 diferenças são detalhadas no Capítulo~\ref{cap:desenvolvimento}.
 
+\section{Casos de Uso}
+\label{sec:casos-uso}
+
+Os requisitos funcionais foram organizados em casos de uso, que descrevem as interações entre os
+atores e a aplicação. Foram identificados quatro atores: o visitante, que acessa a loja sem
+autenticação; o cliente, usuário autenticado que, além das operações do visitante, realiza
+pedidos; o administrador, responsável pela manutenção da loja; e o Mercado Pago, sistema externo
+que processa os pagamentos e notifica a aplicação sobre as suas alterações. A
+Figura~\ref{fig:casos-uso} apresenta o diagrama de casos de uso, e a
+Tabela~\ref{tab:casos-uso} relaciona cada caso de uso aos seus atores e requisitos.
+
+\begin{figure}[htbp]
+\centering
+\caption{Diagrama de casos de uso da aplicação}
+\label{fig:casos-uso}
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+    uc/.style={draw, ellipse, minimum width=4.6cm, minimum height=0.9cm, font=\small, align=center, fill=gray!8},
+    ator/.style={font=\small, align=center},
+    lig/.style={thin},
+    heranca/.style={-{Triangle[open, length=2.6mm, width=2.4mm]}, thin}
+]
+\newcommand{\boneco}[2]{%
+    \draw[thick] (#1) ++(0,0.95) circle (0.22);
+    \draw[thick] (#1) ++(0,0.73) -- ++(0,-0.55);
+    \draw[thick] (#1) ++(-0.38,0.55) -- ++(0.76,0);
+    \draw[thick] (#1) ++(0,0.18) -- ++(-0.32,-0.45);
+    \draw[thick] (#1) ++(0,0.18) -- ++(0.32,-0.45);
+    \node[ator] at ([yshift=-0.55cm]#1) {#2};
+}
+\coordinate (vis) at (-0.8,4.6);
+\coordinate (cli) at (-0.8,0.6);
+\coordinate (adm) at (-0.8,-4.2);
+\coordinate (mp) at (14.2,0.6);
+\boneco{vis}{Visitante}
+\boneco{cli}{Cliente}
+\boneco{adm}{Administrador}
+\boneco{mp}{Mercado Pago}
+\node[uc] (uc1) at (5.4,6.2) {UC01 Cadastrar-se e\\autenticar-se};
+\node[uc] (uc2) at (5.4,4.6) {UC02 Consultar o catálogo};
+\node[uc] (uc3) at (5.4,3.1) {UC03 Consultar a loja};
+\node[uc] (uc4) at (5.4,1.2) {UC04 Realizar pedido};
+\node[uc] (uc5) at (8.4,-0.4) {UC05 Notificar pagamento};
+\node[uc] (uc6) at (5.4,-2.4) {UC06 Gerenciar produtos};
+\node[uc] (uc7) at (5.4,-3.9) {UC07 Configurar a loja};
+\node[uc] (uc8) at (5.4,-5.4) {UC08 Consultar participantes};
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]vis) -- (uc1.west);
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]vis) -- (uc2.west);
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]vis) -- (uc3.west);
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]cli) -- (uc4.west);
+\draw[heranca] ([yshift=1.25cm]cli) -- ([yshift=-0.85cm]vis);
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]adm) -- (uc6.west);
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]adm) -- (uc7.west);
+\draw[lig] ([xshift=0.4cm,yshift=0.55cm]adm) -- (uc8.west);
+\draw[lig] ([xshift=-0.4cm,yshift=0.55cm]mp) -- (uc4.east);
+\draw[lig] ([xshift=-0.4cm,yshift=0.55cm]mp) -- (uc5.east);
+\node[draw, thick, rounded corners=3pt, inner sep=8pt, fit=(uc1)(uc5)(uc8), label={[font=\footnotesize]above:Aplicação de \textit{e-commerce}}] {};
+\end{tikzpicture}%
+}
+\par\vspace{4pt}{\footnotesize Fonte: Elaborada pelo autor (2026). A seta com ponta vazada indica que o cliente também realiza os casos de uso do visitante.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Casos de uso da aplicação}
+\label{tab:casos-uso}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{4.4cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline
+\textbf{Código} & \textbf{Caso de uso} & \textbf{Atores} & \textbf{Requisitos} \\ \hline
+UC01 & Cadastrar-se e autenticar-se & Visitante & RF01 e RF02 \\ \hline
+UC02 & Consultar o catálogo de produtos & Visitante e cliente & RF05 \\ \hline
+UC03 & Consultar a configuração da loja & Visitante e cliente & RF06 \\ \hline
+UC04 & Realizar pedido com pagamento & Cliente e Mercado Pago & RF08 e RF09 \\ \hline
+UC05 & Notificar a alteração do pagamento & Mercado Pago & RF10 \\ \hline
+UC06 & Gerenciar produtos & Administrador & RF04 \\ \hline
+UC07 & Configurar a loja e o acesso ao Mercado Pago & Administrador & RF06 e RF07 \\ \hline
+UC08 & Consultar participantes & Administrador & RF03 \\ \hline
+\end{tabular}
+\par\vspace{4pt}{\footnotesize Fonte: Elaborada pelo autor (2026).}
+\end{table}
+
+Os casos de uso UC02 a UC05 são os exercitados nos testes de desempenho, por representarem as
+operações mais frequentes de uma loja virtual. No UC02, o visitante lista os produtos com
+estoque e consulta os detalhes de um produto; no UC03, consulta a configuração visual da loja.
+No UC04, o cliente autenticado informa os produtos, as quantidades, o endereço de entrega e o
+meio de pagamento; a aplicação valida o cliente, os produtos, as variações e o estoque, registra
+o pedido e solicita a criação do pagamento ao Mercado Pago, devolvendo os dados para o
+pagamento. No UC05, o Mercado Pago notifica a aplicação de que o pagamento foi alterado; a
+aplicação consulta a situação do pagamento, atualiza o pedido e, quando o pagamento é aprovado,
+realiza a baixa do estoque. Os casos de uso UC01, UC06 e UC07 são utilizados no cadastro da
+massa de dados, antes de cada execução, e não fazem parte das medições, assim como o UC08.
+
 \section{Tecnologias Utilizadas}
 
-As duas versões foram desenvolvidas com a mesma pilha tecnológica, de modo que as diferenças
+O monólito e os microsserviços foram desenvolvidos com a mesma pilha tecnológica, de modo que as diferenças
 observadas possam ser atribuídas à arquitetura e não às ferramentas. A
 Tabela~\ref{tab:tecnologias} apresenta as tecnologias utilizadas e em qual versão cada uma é
 empregada.
@@ -148,7 +241,7 @@ cliente seguido da realização de um pedido. Para cada verificação, são comp
 
 O fluxo assíncrono de pagamento também é verificado: após a notificação de pagamento aprovado,
 confere-se se o status do pedido foi atualizado e se o estoque dos produtos foi baixado. Sempre
-que uma regra de negócio é alterada, a alteração é aplicada nas duas versões e os testes são
+que uma regra de negócio é alterada, a alteração é aplicada em ambas as versões e os testes são
 executados novamente. Os resultados dessa verificação são apresentados no
 Capítulo~\ref{cap:desenvolvimento}.
 
@@ -182,8 +275,8 @@ A Figura~\ref{fig:ambiente-testes} ilustra a organização do ambiente. O gerado
 as requisições diretamente ao ponto de entrada da aplicação sob teste, que é o próprio monólito
 ou o \textit{API Gateway} dos microsserviços. A aplicação utiliza o PostgreSQL, o MinIO e,
 apenas na versão de microsserviços, o Kafka. Durante a medição, um coletor registra
-periodicamente o consumo de CPU e de memória de cada contêiner. As duas arquiteturas nunca são
-executadas ao mesmo tempo, e os ambientes de desenvolvimento e demais programas da máquina
+periodicamente o consumo de CPU e de memória de cada contêiner. O monólito e os microsserviços nunca são
+executados ao mesmo tempo, e os ambientes de desenvolvimento e demais programas da máquina
 permanecem encerrados durante os experimentos.
 
 \begin{figure}[htbp]
@@ -218,43 +311,75 @@ permanecem encerrados durante os experimentos.
 \subsection{Limites de Recursos}
 
 Para que a comparação seja justa, a camada de aplicação recebe o mesmo orçamento de recursos
-nas duas arquiteturas: 4 CPUs e 4 GB de memória no total. No monólito, todo esse orçamento é
-atribuído ao único contêiner da aplicação; nos microsserviços, ele é dividido entre os sete
-contêineres, proporcionalmente à participação esperada de cada serviço nas operações. Os
-componentes de infraestrutura recebem os mesmos limites nas duas arquiteturas, e o Kafka e o
-Zookeeper, existentes apenas na versão de microsserviços, recebem limites próprios. A
-Tabela~\ref{tab:limites} apresenta os limites utilizados. Todas as aplicações são executadas
-com a mesma imagem base e com a mesma configuração da máquina virtual Java, que limita o
-tamanho do \textit{heap} a 60\% da memória do contêiner, e o registro dos comandos SQL
-executados é desativado nas duas versões.
+nas duas arquiteturas: 4 CPUs e 4 GB de memória no total, no orçamento padrão. No monólito,
+todo esse orçamento é atribuído ao único contêiner da aplicação; nos microsserviços, ele é
+dividido entre os sete contêineres. Os componentes de infraestrutura recebem os mesmos limites
+em ambas, e o Kafka e o Zookeeper, existentes apenas na versão de microsserviços,
+recebem limites próprios. A Tabela~\ref{tab:limites} apresenta os limites utilizados no
+orçamento padrão e nos orçamentos de 2 e 8 CPUs, utilizados nos testes de escalabilidade
+vertical. Todas as aplicações são executadas com a mesma imagem base e com a mesma
+configuração da máquina virtual Java, que limita o tamanho do \textit{heap} a 60\% da memória
+do contêiner, e o registro dos comandos SQL executados é desativado em todas as aplicações.
 
 \begin{table}[htbp]
 \centering
 \caption{Limites de recursos dos contêineres}
 \label{tab:limites}
-\small
-\begin{tabular}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{3.4cm}|}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{4.4cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{2.1cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{2.3cm}|}
 \hline
-\textbf{Contêiner} & \textbf{CPUs} & \textbf{Memória} & \textbf{Arquitetura} \\ \hline
-Monólito & 4,00 & 4.096 MB & Monolítica \\ \hline
-\textit{API Gateway} & 0,75 & 640 MB & Microsserviços \\ \hline
-Auth & 0,50 & 512 MB & Microsserviços \\ \hline
-Participante & 0,50 & 512 MB & Microsserviços \\ \hline
-Produto & 0,75 & 640 MB & Microsserviços \\ \hline
-Loja & 0,50 & 512 MB & Microsserviços \\ \hline
-Pedido & 0,50 & 640 MB & Microsserviços \\ \hline
-Pagamento & 0,50 & 512 MB & Microsserviços \\ \hline
-\textbf{Total da aplicação} & \textbf{4,00} & \textbf{$\approx$ 4.000 MB} & \textbf{Ambas} \\ \hline
-PostgreSQL & 2,00 & 1.024 MB & Ambas \\ \hline
-MinIO & 0,50 & 512 MB & Ambas \\ \hline
-Simulador do Mercado Pago & 1,00 & 512 MB & Ambas \\ \hline
-Kafka & 1,00 & 1.024 MB & Microsserviços \\ \hline
-Zookeeper & 0,50 & 512 MB & Microsserviços \\ \hline
-Gerador de carga (k6) & 2,00 & 1.024 MB & Ambas \\ \hline
-Balanceador (Nginx)\textsuperscript{*} & 1,00 & 256 MB & Ambas \\ \hline
+\multirow{2}{*}{\textbf{Contêiner}} & \multicolumn{3}{c|}{\textbf{CPUs por orçamento}} & \multirow{2}{*}{\textbf{Memória}} & \multirow{2}{*}{\textbf{Arquitetura}} \\ \cline{2-4}
+ & \textbf{2 CPUs} & \textbf{4 CPUs (padrão)} & \textbf{8 CPUs} & & \\ \hline
+Monólito & 2,00 & 4,00 & 8,00 & 4.096 MB & Monolítica \\ \hline
+\textit{API Gateway} & 0,375 & 0,75 & 1,50 & 640 MB & Microsserviços \\ \hline
+Produto & 0,375 & 0,75 & 1,50 & 640 MB & Microsserviços \\ \hline
+Pedido & 0,25 & 0,50 & 1,00 & 640 MB & Microsserviços \\ \hline
+Pagamento & 0,25 & 0,50 & 1,00 & 512 MB & Microsserviços \\ \hline
+Loja & 0,25 & 0,50 & 1,00 & 512 MB & Microsserviços \\ \hline
+Participante & 0,25 & 0,50 & 1,00 & 512 MB & Microsserviços \\ \hline
+Auth & 0,25 & 0,50 & 1,00 & 512 MB & Microsserviços \\ \hline
+\textbf{Total da aplicação} & \textbf{2,00} & \textbf{4,00} & \textbf{8,00} & \textbf{3.968 MB} & \textbf{Ambas} \\ \hline
+PostgreSQL & \multicolumn{3}{c|}{2,00} & 1.024 MB & Ambas \\ \hline
+MinIO & \multicolumn{3}{c|}{0,50} & 512 MB & Ambas \\ \hline
+Simulador do Mercado Pago & \multicolumn{3}{c|}{1,00} & 512 MB & Ambas \\ \hline
+Kafka & \multicolumn{3}{c|}{1,00} & 1.024 MB & Microsserviços \\ \hline
+Zookeeper & \multicolumn{3}{c|}{0,50} & 512 MB & Microsserviços \\ \hline
+Gerador de carga (k6) & \multicolumn{3}{c|}{2,00} & 1.024 MB & Ambas \\ \hline
+Balanceador (Nginx)\textsuperscript{*} & \multicolumn{3}{c|}{1,00} & 256 MB & Ambas \\ \hline
 \end{tabular}
 \par\vspace{4pt}{\footnotesize \textsuperscript{*}Utilizado apenas nos testes de escalabilidade horizontal.\\Fonte: Elaborada pelo autor (2026).}
 \end{table}
+
+A divisão do orçamento entre os microsserviços seguiu dois critérios. O primeiro é um mínimo de
+0,5 CPU por serviço no orçamento padrão, já que cada serviço é uma aplicação Spring Boot
+completa, cuja máquina virtual Java consome processamento na inicialização e na compilação do
+código independentemente da carga recebida. O segundo é a participação de cada serviço nos
+casos de uso exercitados nos testes: o \textit{API Gateway} participa de todas as requisições,
+e o serviço de produtos atende a duas das três consultas do catálogo, que é a operação mais
+frequente em uma loja virtual, conforme a proporção do cenário misto. Por isso, esses dois
+serviços receberam 0,75 CPU, e os demais, o mínimo de 0,5. A memória segue o mesmo critério e
+não varia entre os orçamentos.
+
+O serviço de autenticação recebe apenas o mínimo porque, durante as medições, não participa
+das requisições. Ele é utilizado no cadastro e no \textit{login} dos clientes (UC01), que
+ocorrem antes da medição, e na emissão dos \textit{tokens} utilizados na comunicação entre os
+serviços, que são reutilizados até expirar. A validação dos \textit{tokens} JWT em cada
+requisição é feita localmente pelo \textit{API Gateway} e pelos demais serviços, por meio de uma
+chave compartilhada, sem consulta ao serviço de autenticação. Ainda assim, ele é mantido com o
+mesmo mínimo dos demais, já que, como aplicação independente, precisa estar disponível e
+inicializar no mesmo tempo que os outros serviços. Esse critério tem um custo: o orçamento
+destinado a um serviço pouco utilizado deixa de estar disponível para os serviços mais
+demandados, efeito que é avaliado no Capítulo~\ref{cap:resultados}.
+
+A mesma divisão orienta os testes de escalabilidade descritos na
+Seção~\ref{sec:metricas}. Na escalabilidade vertical, os orçamentos de 2 e de 8 CPUs mantêm a
+proporção entre os serviços, multiplicando os limites do orçamento padrão por 0,5 e por 2, de
+modo que apenas o total de recursos varia. No orçamento de 2 CPUs, os serviços ficam abaixo do
+mínimo adotado, o que permite avaliar o efeito dessa restrição. Na escalabilidade horizontal,
+são replicados apenas os serviços que atingiram o limite de CPU na calibração do cenário misto,
+o \textit{API Gateway} e os serviços de produtos, de pedidos e de pagamentos, cada réplica com
+os mesmos limites do orçamento padrão, enquanto os serviços de autenticação, de participantes
+e de lojas permanecem com uma única instância.
 
 \subsection{Simulação do Serviço de Pagamento}
 
@@ -267,37 +392,39 @@ especificamente para os testes. Dessa forma, o código de pagamento das aplicaç
 inalterado. O simulador responde a todas as chamadas com um atraso fixo de 100~ms,
 representando o tempo de uma chamada a um serviço externo, cria os pagamentos por PIX como
 pendentes e os pagamentos por cartão como aprovados e informa, nas consultas, que o pagamento
-foi aprovado. Como o atraso é o mesmo nas duas arquiteturas, ele não favorece nenhuma delas.
+foi aprovado. Como o atraso é idêntico em ambas as arquiteturas, ele não favorece nenhuma delas.
 
 \subsection{Massa de Dados}
 
 Antes de cada execução, os bancos de dados são recriados e populados, por meio da própria
 interface da aplicação, com a mesma massa de dados: um administrador, cem clientes, vinte
 produtos com estoque suficiente para não se esgotar durante os testes, sendo quatro deles com
-três variações cada, e a configuração do Mercado Pago da loja. Assim, as duas arquiteturas
+três variações cada, e a configuração do Mercado Pago da loja. Assim, ambas as arquiteturas
 partem sempre do mesmo estado inicial.
 
 \section{Cenários e Perfis de Carga}
 
 Os testes de desempenho são realizados com o Grafana k6, ferramenta de código aberto para
 testes de carga em que os cenários são escritos em JavaScript e que registra o tempo de cada
-requisição \cite{grafana-k6}. Foram definidos três cenários, apresentados na
-Tabela~\ref{tab:cenarios}. No cenário de compra, cada pedido percorre os módulos de pedido,
-produto, participante, pagamento, loja e autenticação, além do simulador do Mercado Pago, e a
-notificação de pagamento desencadeia a atualização do pedido e a baixa do estoque, que nos
-microsserviços ocorre de forma assíncrona por meio do Kafka.
+requisição \cite{grafana-k6}. Foram definidos três cenários, construídos a partir dos casos de
+uso descritos na Seção~\ref{sec:casos-uso} e apresentados na Tabela~\ref{tab:cenarios}. No
+cenário de compra, cada pedido percorre os módulos de pedido, produto, participante, pagamento
+e loja, além do simulador do Mercado Pago, e a notificação de pagamento desencadeia a
+atualização do pedido e a baixa do estoque, que nos microsserviços ocorre de forma assíncrona
+por meio do Kafka. A autenticação dos clientes é realizada antes da medição, e o \textit{token}
+obtido é validado localmente pela aplicação em cada requisição.
 
 \begin{table}[htbp]
 \centering
 \caption{Cenários de teste}
 \label{tab:cenarios}
 \small
-\begin{tabular}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{12.2cm}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{2.0cm}|>{\raggedright\arraybackslash}p{9.8cm}|>{\raggedright\arraybackslash}p{2.4cm}|}
 \hline
-\textbf{Cenário} & \textbf{Operações realizadas em cada iteração} \\ \hline
-Catálogo & Lista os produtos com estoque, consulta um produto escolhido aleatoriamente e consulta a configuração da loja, sem autenticação \\ \hline
-Compra & Um cliente autenticado realiza um pedido com dois produtos escolhidos aleatoriamente, pago por PIX, e em seguida é enviada a notificação de pagamento aprovado \\ \hline
-Misto & Executa os dois cenários anteriores em paralelo, na proporção de 80\% de iterações de catálogo para 20\% de compra, aproximando o comportamento de uma loja virtual, em que a maior parte dos acessos é de navegação \\ \hline
+\textbf{Cenário} & \textbf{Operações realizadas em cada iteração} & \textbf{Casos de uso} \\ \hline
+Catálogo & Lista os produtos com estoque, consulta um produto escolhido aleatoriamente e consulta a configuração da loja, sem autenticação & UC02 e UC03 \\ \hline
+Compra & Um cliente autenticado realiza um pedido com dois produtos escolhidos aleatoriamente, pago por PIX, e em seguida é enviada a notificação de pagamento aprovado & UC04 e UC05 \\ \hline
+Misto & Executa os dois cenários anteriores em paralelo, na proporção de 80\% de iterações de catálogo para 20\% de compra, aproximando o comportamento de uma loja virtual, em que a maior parte dos acessos é de navegação & UC02 a UC05 \\ \hline
 \end{tabular}
 \par\vspace{4pt}{\footnotesize Fonte: Elaborada pelo autor (2026).}
 \end{table}
@@ -307,7 +434,7 @@ virtual executa poucas iterações, apenas para confirmar que o ambiente está f
 teste de carga, o k6 inicia novas iterações a uma taxa constante durante três minutos,
 independentemente do tempo de resposta da aplicação; esse modelo, chamado de aberto, evita que
 uma aplicação mais lenta receba menos requisições e mascare a sua lentidão. As taxas
-utilizadas são as mesmas para as duas arquiteturas e são definidas a partir de um teste
+utilizadas são as mesmas para o monólito e para os microsserviços e são definidas a partir de um teste
 preliminar, de modo a representar cargas baixa, média e alta. No teste de estresse, a taxa é
 aumentada em oito degraus iguais até um valor máximo, com o objetivo de encontrar o ponto de
 saturação de cada arquitetura. Cada degrau dura um minuto no teste preliminar e trinta segundos
@@ -315,7 +442,8 @@ nas execuções repetidas, o que reduz a duração total dos testes sem alterar 
 
 A máquina virtual Java compila e otimiza o código durante a execução, de modo que as primeiras
 requisições são mais lentas do que as seguintes. Por isso, antes de cada medição, é executado
-um aquecimento de um minuto com metade da taxa do teste, cujos resultados são descartados.
+um período de estabilização, conhecido como \textit{warm-up}, de um minuto com metade da taxa
+do teste, cujos resultados são descartados.
 
 \section{Métricas e Critérios de Comparação}
 \label{sec:metricas}
@@ -352,8 +480,8 @@ permanece abaixo de um segundo. A escalabilidade vertical é avaliada repetindo 
 estresse com orçamentos de 2, 4 e 8 CPUs para a camada de aplicação, mantendo a memória em
 4 GB, já que reduzi-la na mesma proporção deixaria cada serviço abaixo da memória mínima
 necessária para executar uma aplicação Spring Boot. A escalabilidade horizontal é avaliada
-acrescentando instâncias atrás de um balanceador de carga Nginx, utilizado da mesma forma nas
-duas arquiteturas: no monólito, a aplicação inteira é replicada, correspondendo ao eixo X do
+acrescentando instâncias atrás de um balanceador de carga Nginx, utilizado da mesma forma em
+ambas as arquiteturas: no monólito, a aplicação inteira é replicada, correspondendo ao eixo X do
 cubo de escalabilidade; nos microsserviços, são replicados apenas os serviços mais demandados,
 correspondendo à combinação dos eixos X e Y \cite{abbott2015}. Como o balanceador acrescenta
 um intermediário às requisições, a referência para essa comparação é a execução com uma única
@@ -363,7 +491,7 @@ pela razão entre o ganho de vazão e o aumento de recursos.
 Na manutenibilidade, as métricas de código são extraídas com a ferramenta CK
 \cite{aniche-ck}, que calcula as métricas propostas por \citeonline{chidamber1994} e a
 complexidade ciclomática de \citeonline{mccabe1976} para código Java. Como complemento, é
-analisado o impacto de duas alterações hipotéticas nas duas versões, a inclusão de um novo
+analisado o impacto de duas alterações hipotéticas em cada versão, a inclusão de um novo
 atributo no produto que precise ser exibido no pedido e a inclusão de um novo meio de
 pagamento, contando quantos arquivos, módulos ou serviços e implantações seriam afetados.
 
@@ -371,7 +499,7 @@ A complexidade de desenvolvimento e a implantação são avaliadas a partir dos 
 próprio ambiente de testes, contabilizando os artefatos necessários para construir e executar
 cada versão. O tempo de inicialização é medido desde o comando que sobe o ambiente até que
 todas as aplicações estejam prontas para receber requisições, e o consumo de recursos em
-repouso é medido com as aplicações no ar e sem carga.
+repouso é medido com as aplicações em execução e sem carga.
 
 \section{Procedimento de Execução e Análise dos Dados}
 
@@ -384,7 +512,7 @@ por \textit{scripts}:
     \item recriação do ambiente, com os bancos de dados vazios, e registro do tempo de
     inicialização;
     \item cadastro da massa de dados;
-    \item aquecimento da máquina virtual Java, sem registro dos resultados;
+    \item período de estabilização da máquina virtual Java, sem registro dos resultados;
     \item execução do cenário, com coleta simultânea das métricas do k6 e do uso de CPU e de
     memória dos contêineres;
     \item registro dos resultados, dos \textit{logs} das aplicações e das informações do
@@ -402,7 +530,7 @@ apresentados em tabelas e gráficos no Capítulo~\ref{cap:resultados}.
 \section{Ameaças à Validade}
 
 \citeonline{wohlin2012} recomendam que os experimentos em engenharia de software discutam os
-fatores que podem comprometer a validade de seus resultados. Neste trabalho, foram
+fatores que podem comprometer a validade de seus resultados. Nesta pesquisa, foram
 identificadas as seguintes ameaças:
 
 \begin{itemize}
@@ -412,7 +540,7 @@ identificadas as seguintes ameaças:
     subestimado em relação a um ambiente distribuído real;
     \item \textbf{Virtualização:} o Docker Desktop executa os contêineres em uma máquina
     virtual sobre o Windows, o que acrescenta uma camada que não existiria em um servidor
-    Linux. Como essa camada é a mesma para as duas arquiteturas, o efeito sobre a comparação
+    Linux. Como essa camada é a mesma para ambas as arquiteturas, o efeito sobre a comparação
     tende a ser reduzido;
     \item \textbf{Simulação do pagamento:} o atraso fixo do simulador não reproduz a
     variabilidade do serviço real do Mercado Pago;
@@ -437,10 +565,10 @@ identificadas as seguintes ameaças:
 \section{Considerações Finais}
 
 Este capítulo apresentou a metodologia da pesquisa, classificada como aplicada,
-quali-quantitativa e experimental. As duas versões da aplicação implementam os mesmos
+quali-quantitativa e experimental. As versões da aplicação implementam os mesmos
 requisitos com as mesmas tecnologias, e a sua equivalência funcional é verificada por testes
 automatizados. A comparação é realizada em um ambiente conteinerizado e reproduzível, com o
-mesmo orçamento de recursos para as duas arquiteturas, com a simulação do serviço de pagamento
+mesmo orçamento de recursos para cada arquitetura, com a simulação do serviço de pagamento
 e com cenários de carga que representam a navegação e a compra em uma loja virtual. Os
 critérios de desempenho, escalabilidade, manutenibilidade, complexidade de desenvolvimento e
 implantação são avaliados por meio de métricas objetivas, analisadas estatisticamente a partir

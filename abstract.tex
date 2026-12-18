@@ -16,10 +16,10 @@ Boot, featuring authentication, product catalog, orders, payments integrated wit
 file storage and asynchronous communication with Kafka. Both versions were executed in Docker
 containers with the same resource budget and evaluated regarding performance, scalability,
 maintainability, development complexity and deployment, using load and stress tests generated
-by k6 and repeated five times. The monolithic version showed lower response times in all
+by k6 and repeated five times. The monolithic version achieved lower response times in all
 scenarios, sustained 200 iterations per second in the mixed scenario, against 150 for the
-microservices, consumed less CPU and about four times less memory and started 4.5 times
-faster. With two instances behind a load balancer, the monolith doubled its throughput. The
+microservices, consumed fewer processing resources, used approximately one quarter of the
+memory used by the microservices and showed a startup time 4.5 times shorter. With two instances behind a load balancer, the monolith doubled its throughput. The
 microservices version provided fault isolation between the catalog and the purchase flow and
 allowed scaling only the most demanded services, but required about 50\% more code and its
 capacity was limited by the share of resources assigned to each service. It is concluded that, for small to

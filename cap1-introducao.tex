@@ -30,21 +30,22 @@ no caso do serviço de monitoramento de vídeo do Prime Video \cite{kolny2023}. 
 comecem como monólitos e só sejam decompostos quando houver razões concretas para isso.
 
 Diante desse cenário, surge a seguinte questão: em quais aspectos e em quais contextos cada
-uma dessas arquiteturas se mostra mais vantajosa? Para respondê-la, este trabalho compara as
+uma dessas arquiteturas se mostra mais vantajosa? Para respondê-la, foram comparadas as
 duas abordagens por meio do desenvolvimento de duas aplicações de \textit{e-commerce} com as
 mesmas tecnologias e funcionalidades, uma em arquitetura monolítica e outra em arquitetura de
-microsserviços, ambas implementadas em Java com o \textit{framework} Spring Boot. As duas
-versões oferecem cadastro e autenticação de usuários, catálogo de produtos, personalização da
-loja, realização de pedidos e processamento de pagamentos integrado ao Mercado Pago, e são avaliadas segundo os critérios de
+microsserviços, ambas implementadas em Java com o \textit{framework} Spring Boot. Ambas
+oferecem cadastro e autenticação de usuários, catálogo de produtos, personalização da
+loja, realização de pedidos e processamento de pagamentos integrado ao Mercado Pago, e foram
+avaliadas segundo os critérios de
 desempenho, escalabilidade, manutenibilidade, complexidade de desenvolvimento e implantação.
-Como resultado, espera-se identificar as principais vantagens e desvantagens de cada
+Buscou-se, como resultado, identificar as principais vantagens e desvantagens de cada
 abordagem, contribuindo para a escolha da arquitetura mais adequada em diferentes contextos.
 
 \section{Objetivos do Trabalho}
 
-Como objetivo geral, serão desenvolvidas duas aplicações de \textit{e-commerce} com as mesmas
-funcionalidades, utilizando as arquiteturas monolítica e de microsserviços, a fim de comparar
-suas características, vantagens e limitações. Para alcançar esse objetivo, foram definidos os
+O objetivo geral deste trabalho foi desenvolver duas aplicações de \textit{e-commerce} com as
+mesmas funcionalidades, utilizando as arquiteturas monolítica e de microsserviços, a fim de
+comparar suas características, vantagens e limitações. Para alcançar esse objetivo, foram definidos os
 seguintes objetivos específicos:
 
 \begin{itemize}
@@ -74,9 +75,9 @@ sistemas \cite{newman2021, aws-monolito-microsservicos}. Os estudos que comparam
 experimentalmente as duas arquiteturas apresentam resultados divergentes, que variam conforme
 a aplicação, a carga e o ambiente de execução \cite{aldebagy2018, blinowski2022}. Diante disso,
 surge a necessidade de analisar, de forma prática e controlada, quando utilizar microsserviços
-ou monolito.
+ou monólitos.
 
-Assim, este trabalho se justifica pela proposta de comparar, na prática, essas duas
+Assim, a pesquisa se justifica pela proposta de comparar, na prática, essas
 arquiteturas em uma aplicação com funcionalidades realistas, como autenticação, pagamento
 integrado, armazenamento de imagens e comunicação assíncrona, contribuindo para uma melhor
 tomada de decisão no desenvolvimento de sistemas.
@@ -87,7 +88,7 @@ Este trabalho está organizado em sete capítulos. O Capítulo~\ref{cap:referenc
 referencial teórico sobre arquitetura de software, as arquiteturas monolítica e de
 microsserviços, as formas de comunicação entre componentes e os atributos de qualidade
 utilizados na comparação. O Capítulo~\ref{cap:estado-arte} apresenta o estado da arte, descrevendo
-os trabalhos que compararam as duas arquiteturas e posicionando este trabalho em relação a
+os trabalhos que compararam essas arquiteturas e posicionando a presente pesquisa em relação a
 eles. O Capítulo~\ref{cap:metodologia}
 descreve a metodologia adotada, incluindo os requisitos das aplicações, as tecnologias, o
 ambiente de testes e as métricas de comparação. O Capítulo~\ref{cap:desenvolvimento} detalha o

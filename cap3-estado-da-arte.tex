@@ -98,7 +98,7 @@ Azure Spring Cloud e Azure App Service, da plataforma de nuvem Microsoft Azure.
 
 Os resultados indicaram que: em uma única máquina, o monólito teve desempenho superior à
 versão em microsserviços; a tecnologia Java aproveitou melhor máquinas mais potentes em
-serviços com processamento intensivo, enquanto C\#.NET se saiu melhor em serviços leves
+serviços com processamento intensivo, enquanto C\#.NET apresentou melhor desempenho em serviços leves
 executados em máquinas de baixa capacidade; a escalabilidade vertical foi mais vantajosa em
 custo do que a horizontal na nuvem Azure; acrescentar instâncias além de certo ponto passou a
 degradar o desempenho; e a tecnologia de implementação não teve impacto perceptível na
@@ -178,11 +178,11 @@ de infraestrutura, o que reforça a importância de comparações controladas.
 Observa-se também que os trabalhos experimentais utilizaram aplicações simplificadas, como
 sistemas de cadastro ou aplicações geradas automaticamente, e avaliaram principalmente o
 desempenho, enquanto os trabalhos que trataram de manutenibilidade e evolução o fizeram de
-forma qualitativa. O presente trabalho se diferencia por comparar as duas arquiteturas em uma
+forma qualitativa. O presente trabalho se diferencia por comparar as arquiteturas em uma
 aplicação de \textit{e-commerce} com funcionalidades realistas, organizada em seis módulos e
 incluindo autenticação com JWT, pagamentos integrados ao Mercado Pago em um módulo próprio,
 armazenamento de imagens e comunicação assíncrona com Apache Kafka, e por garantir, por meio
-de testes automatizados, que as duas versões apresentam comportamento funcional idêntico. Além
+de testes automatizados, que ambas as versões apresentam comportamento funcional idêntico. Além
 disso, a avaliação abrange simultaneamente os cinco atributos de qualidade descritos no
 Capítulo~\ref{cap:referencial}, combinando medições de desempenho e de escalabilidade com
 métricas de código e de implantação.
@@ -194,5 +194,5 @@ e de microsserviços. Os trabalhos analisados mostram que não há consenso sobr
 arquitetura é superior: o monólito tende a apresentar melhor desempenho em cenários de menor
 escala, enquanto os microsserviços oferecem vantagens de custo, implantação e evolução em
 contextos específicos. Essa divergência, somada ao uso de aplicações simplificadas e à
-avaliação de poucos atributos por estudo, justifica a comparação proposta neste trabalho, cuja
+avaliação de poucos atributos por estudo, justifica a comparação aqui proposta, cuja
 metodologia é descrita no Capítulo~\ref{cap:metodologia}.
